@@ -3,4 +3,5 @@
 target/
 __pycache__/
 street-view/gi-remote.log
-street-view/serve.log
+street-view/inject.log
+.playwright-cli/
