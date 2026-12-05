@@ -194,6 +194,28 @@ Nothing is installed on the phone: it is a web page, and the phone must be on th
 - **A QR code works once, for 5 minutes.** `gi-remote pair` prints a new one, and pairs a phone with a gi-remote your agent started, which shows no code of its own.
 - **The code gives control of GI on your computer to whoever opens it first.** Don't show it on a projector or in a screen share, and leave `--no-phone` on when you don't need the phone.
 
+### Several at once
+
+gi-remote runs one instance for each data folder, and by default there is one, `~/Library/Application Support/gi-remote`. A second launch with the same folder is refused: `gi-remote is already running with this data folder`. To play several games at once, give each instance its own folder with `GI_REMOTE_DATA_DIR`. Each then has its own browser profile, logs, lock and sessions. Every command needs the same variable, to reach the right instance:
+
+```bash
+GI_REMOTE_DATA_DIR=/tmp/gi-a nohup gi-remote --web localhost:5173 --no-phone --max-minutes 5 > gi-a.log 2>&1 &
+GI_REMOTE_DATA_DIR=/tmp/gi-b nohup gi-remote --web localhost:5174 --no-phone --max-minutes 5 > gi-b.log 2>&1 &
+
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote wait ready
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote prompt "shoot the red and white targets"
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote run --wait
+
+GI_REMOTE_DATA_DIR=/tmp/gi-b gi-remote status
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote quit
+```
+
+- **Any folder name works.** gi-remote creates the folder if it isn't there. Use a lasting folder, not `/tmp`, if you want to keep the logs: they are in `<folder>/logs`.
+- **Web games suit this.** Each instance's input goes to its own page. Two instances on ordinary windows share the one real keyboard and mouse, and fight over it.
+- **Without the variable** a command reaches the default instance only: `gi-remote status` says none is running while two named ones play.
+- **Every instance plays on your key**, so each one running uses your GI time.
+- **The plugin's tools** control the default instance. To give an agent tools for a named one, add another MCP server with the variable set: `claude mcp add gi-a -e GI_REMOTE_DATA_DIR=/path/to/gi-a -- gi-remote mcp`.
+
 ## Build GI into your own game
 
 `gi-remote` watches a window and presses real keys. The SDK goes the other way in: your program hands GI the pictures it draws and gets the model's keys and mouse back as its own input, in Python, Rust or C. Nothing is captured from your screen or typed into your computer.
