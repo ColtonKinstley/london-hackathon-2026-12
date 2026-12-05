@@ -154,6 +154,8 @@ GI's mouse goes to the game's own page, in a browser window gi-remote opens for 
 
 **Then, a task of several steps.** [`tidy-bot`](tidy-bot) is a small 3D game where a robot sorts coloured balls into bins, with a *director*: a script that reads the game's state and prompts GI one step at a time. On one prompt GI sorts at about chance; directed, it gets most balls into the right bin. Its README has how to run it, and why each step is worded as it is.
 
+**Or, a drive anywhere on Earth.** [`street-view`](street-view) has GI drive Google Street View in first person: `street-view/drive.sh` opens it at a spot (Whitehall by default; give a latitude, longitude and heading for anywhere else) and GI moves along the road with the arrow keys. No API key or server needed.
+
 ## Without an agent
 
 Everything the agent does is a command you can type:

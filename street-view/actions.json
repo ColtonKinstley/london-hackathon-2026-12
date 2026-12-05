@@ -1,0 +1,7 @@
+[
+  {"action": "Move Forward", "keys": ["W", "Up"]},
+  {"action": "Move Back", "keys": ["S", "Down"]},
+  {"action": "Turn Left", "keys": ["A", "Left"]},
+  {"action": "Turn Right", "keys": ["D", "Right"]},
+  {"action": "Click the road ahead to move there", "keys": ["LButton"]}
+]
