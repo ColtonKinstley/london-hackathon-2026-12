@@ -154,6 +154,8 @@ GI's mouse goes to the game's own page, in a browser window gi-remote opens for 
 
 **Then, a task of several steps.** [`tidy-bot`](tidy-bot) is a small 3D game where a robot sorts coloured balls into bins, with a *director*: a script that reads the game's state and prompts GI one step at a time. On one prompt GI sorts at about chance; directed, it gets most balls into the right bin. Its README has how to run it, and why each step is worded as it is.
 
+**A keyboard-only game.** [`games/tetris`](games/tetris) is an open-source falling-blocks game for testing GI on the arrow keys, at `localhost:5174`, with an action map ready to pass to `--actions`.
+
 ## Without an agent
 
 Everything the agent does is a command you can type:
@@ -191,6 +193,29 @@ Nothing is installed on the phone: it is a web page, and the phone must be on th
 
 - **A QR code works once, for 5 minutes.** `gi-remote pair` prints a new one, and pairs a phone with a gi-remote your agent started, which shows no code of its own.
 - **The code gives control of GI on your computer to whoever opens it first.** Don't show it on a projector or in a screen share, and leave `--no-phone` on when you don't need the phone.
+
+### Several at once
+
+gi-remote runs one instance for each data folder, and by default there is one, `~/Library/Application Support/gi-remote`. A second launch with the same folder is refused: `gi-remote is already running with this data folder`. To play several games at once, give each instance its own folder with `GI_REMOTE_DATA_DIR`. Each then has its own browser profile, logs, lock and sessions. Every command needs the same variable, to reach the right instance:
+
+```bash
+GI_REMOTE_DATA_DIR=/tmp/gi-a nohup gi-remote --web localhost:5173 --no-phone --max-minutes 5 > gi-a.log 2>&1 &
+GI_REMOTE_DATA_DIR=/tmp/gi-b nohup gi-remote --web localhost:5174 --no-phone --max-minutes 5 > gi-b.log 2>&1 &
+
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote wait ready
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote prompt "shoot the red and white targets"
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote run --wait
+
+GI_REMOTE_DATA_DIR=/tmp/gi-b gi-remote status
+GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote quit
+```
+
+- **Any folder name works.** gi-remote creates the folder if it isn't there. Use a lasting folder, not `/tmp`, if you want to keep the logs: they are in `<folder>/logs`.
+- **Web games suit this.** Each instance's input goes to its own page. Two instances on ordinary windows share the one real keyboard and mouse, and fight over it.
+- **Without the variable** a command reaches the default instance only: `gi-remote status` says none is running while two named ones play.
+- **Every instance plays on your key**, so each one running uses your GI time.
+- **For agents,** [CLAUDE.md](CLAUDE.md) has the same in short.
+- **The plugin's tools** control the default instance. To give an agent tools for a named one, add another MCP server with the variable set: `claude mcp add gi-a -e GI_REMOTE_DATA_DIR=/path/to/gi-a -- gi-remote mcp`.
 
 ## Build GI into your own game
 
