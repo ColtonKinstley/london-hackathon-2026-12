@@ -156,6 +156,10 @@ GI's mouse goes to the game's own page, in a browser window gi-remote opens for 
 
 **A keyboard-only game.** [`games/tetris`](games/tetris) is an open-source falling-blocks game for testing GI on the arrow keys, at `localhost:5174`, with an action map ready to pass to `--actions`.
 
+**Or, a drive anywhere on Earth.** [`street-view`](street-view) has GI drive Google Street View in first person: `street-view/drive.sh` starts it at a spot (Whitehall by default; give a latitude, longitude and heading for anywhere else). Street View steps once for each key press and GI holds its keys down, so a small script in the page repeats a held `W`: its README has how that works. No Maps key needed.
+
+**More than one GI at once.** gi-remote runs one instance for each data folder. [`gi-instance`](gi-instance) gives each named instance a folder of its own, so several play at the same time: `./gi-instance maps --web localhost:5180 --no-phone`, then `./gi-instance maps status`, `prompt`, `run` and so on. `./gi-instance --list` shows the ones running.
+
 ## Without an agent
 
 Everything the agent does is a command you can type:

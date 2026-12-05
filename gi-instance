@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Run more than one gi-remote on this computer.
+#
+# gi-remote allows one instance for each data folder, and by default there is
+# one data folder. This gives each named instance a folder of its own, through
+# GI_REMOTE_DATA_DIR, so several can play at once: each has its own browser
+# profile, logs and traces.
+#
+#   gi-instance maps --web localhost:5180 --no-phone --max-minutes 15 &
+#   gi-instance maps wait ready
+#   gi-instance maps prompt "Move forward"
+#   gi-instance maps run --wait
+#   gi-instance maps quit
+#
+#   gi-instance --list        the instances that are running
+#
+# Every argument after the name goes to gi-remote as it is, `mcp` included.
+# Web games suit this best: their input goes to the page. Two instances on
+# ordinary windows share the one real keyboard and mouse.
+set -euo pipefail
+
+ROOT="${GI_INSTANCES_DIR:-$HOME/Library/Application Support/gi-remote-instances}"
+
+if [ $# -eq 0 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+
+if [ "$1" = "--list" ]; then
+  if gi-remote status >/dev/null 2>&1; then
+    echo "(default)  $(gi-remote status)"
+  fi
+  [ -d "$ROOT" ] || exit 0
+  for dir in "$ROOT"/*/; do
+    [ -d "$dir" ] || continue
+    name=$(basename "$dir")
+    if line=$(GI_REMOTE_DATA_DIR="$dir" gi-remote status 2>/dev/null); then
+      echo "$name  $line"
+    fi
+  done
+  exit 0
+fi
+
+name=$1
+shift
+case "$name" in
+  *[!A-Za-z0-9_-]* | "")
+    echo "gi-instance: a name is letters, digits, - and _ only: '$name'" >&2
+    exit 2
+    ;;
+esac
+
+mkdir -p "$ROOT/$name"
+GI_REMOTE_DATA_DIR="$ROOT/$name" exec gi-remote "$@"

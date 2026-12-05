@@ -3,3 +3,6 @@
 target/
 __pycache__/
 tetris.log
+street-view/gi-remote.log
+street-view/inject.log
+.playwright-cli/
