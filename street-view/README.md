@@ -39,6 +39,7 @@ As in [PROMPTS.md](../PROMPTS.md): one move at a time, verb first, using the act
 
 ## If it gets stuck
 
-- **A cookie or sign-in box** covers the view on a fresh browser profile: `gi-remote prompt "Click the Accept all button"`, then back to driving.
+- **The view never changes.** Street View stops drawing when its window can't be seen, and GI then plays a frozen picture. Keep gi-remote's Chrome window on the screen: not minimized, and not behind a full-screen app on another Space (a full-screen terminal does this). It need not be in front.
+- **Google's "Before you continue" cookie page** comes first on gi-remote's fresh browser profile. Add a scroll key (`gi-remote actions set ... WheelDown="Scroll down"`) and `gi-remote prompt "Scroll down and click the Reject all button"`: GI got past it in under 10 seconds. Then prompt it back to driving.
 - **GI wanders off the road** onto a building or the sky: `gi-remote reset`, then `gi-remote prompt "Turn to face along the road"`.
 - **It ends up in the map, not Street View:** `gi-remote quit`, then run the script again.
