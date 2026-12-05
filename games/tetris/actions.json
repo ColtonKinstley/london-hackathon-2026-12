@@ -1,0 +1,7 @@
+[
+  {"action": "move piece left", "keys": ["Left"]},
+  {"action": "move piece right", "keys": ["Right"]},
+  {"action": "rotate piece", "keys": ["Up"]},
+  {"action": "drop piece faster", "keys": ["Down"]},
+  {"action": "start a new game", "keys": ["Space"]}
+]
