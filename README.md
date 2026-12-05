@@ -214,6 +214,7 @@ GI_REMOTE_DATA_DIR=/tmp/gi-a gi-remote quit
 - **Web games suit this.** Each instance's input goes to its own page. Two instances on ordinary windows share the one real keyboard and mouse, and fight over it.
 - **Without the variable** a command reaches the default instance only: `gi-remote status` says none is running while two named ones play.
 - **Every instance plays on your key**, so each one running uses your GI time.
+- **For agents,** [CLAUDE.md](CLAUDE.md) has the same in short.
 - **The plugin's tools** control the default instance. To give an agent tools for a named one, add another MCP server with the variable set: `claude mcp add gi-a -e GI_REMOTE_DATA_DIR=/path/to/gi-a -- gi-remote mcp`.
 
 ## Build GI into your own game
