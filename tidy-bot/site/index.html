@@ -92,7 +92,9 @@ function step(dt) {
     const bin = bins.find(b => Math.abs(b.x - bot.x) < 0.85 && bot.z < b.mz + 0.6);
     if (bin) {
       if (bin.colour === holding) sorted++; else wrong++;
-      balls.push({ colour: holding, ...spot() }); holding = null; changed = true;
+      // A new ball of that colour appears at once: forget the target, so the
+      // next fetch is the nearest ball, not always the colour just put in.
+      balls.push({ colour: holding, ...spot() }); holding = null; target = null; changed = true;
     }
   }
   // Keep to one ball until something is picked up: the nearest, when the
