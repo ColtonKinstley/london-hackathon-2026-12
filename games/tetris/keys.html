@@ -20,6 +20,8 @@
     td { padding: 2px 12px 2px 0; } td.n { text-align: right; font-variant-numeric: tabular-nums; color: #fff; }
     #log { font: 12px ui-monospace, Menlo, monospace; height: 300px; overflow-y: auto; border-top: 1px solid #333; padding-top: 6px; color: #aaa; }
     #log .other { color: #e0a040; }
+    #log .page { color: #7fb3ff; }
+    #log .bad { color: #ff6b6b; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -61,6 +63,14 @@
     function time(t) { var d = new Date(t); return d.toLocaleTimeString() + '.' + String(d.getMilliseconds()).padStart(3, '0'); }
 
     function onEvent(ev) {
+      if (ev.type === 'page') {
+        var bad = ['error', 'pagehide', 'silent'].indexOf(ev.event) >= 0;
+        var div = document.createElement('div');
+        div.textContent = (ev.t ? time(ev.t) : time(Date.now())) + '  ● ' + ev.message;
+        div.className = bad ? 'bad' : 'page';
+        logEl.prepend(div);
+        return;
+      }
       var name = NAMES[ev.code] || ev.code || ev.key;
       var el = document.getElementById(NAMES[ev.code] || '-');
       if (ev.type === 'down') {

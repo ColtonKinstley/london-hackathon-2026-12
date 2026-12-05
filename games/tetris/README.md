@@ -7,7 +7,7 @@ A falling-blocks game for testing GI on a keyboard-only game, at `localhost:5174
 From the top of the repository:
 
 ```bash
-python3 games/tetris/serve.py
+python3 games/tetris/serve.py --log-file tetris.log
 gi-remote --web localhost:5174 --actions games/tetris/actions.json --max-minutes 5 --no-phone
 ```
 
@@ -17,7 +17,27 @@ Port 5174 keeps it clear of the starter's 5173, so both can be served at once. `
 
 Open `http://localhost:5174/keys.html` in your own browser: arrow keys and Space light up while held, with a count of each and a log of presses and how long each was held. Keys outside the action map show in orange.
 
-GI never sees it. [`keylog.js`](keylog.js) draws nothing on the game page: it posts each key event to `serve.py`, and the viewer follows them on `/stream`. Plain `python3 -m http.server` serves the game too, without the viewer.
+GI never sees it. [`keylog.js`](keylog.js) draws nothing on the game page: it posts each key event to `serve.py`, and the viewer follows them on `/stream`. Plain `python3 -m http.server` serves the game too, without the viewer or the log.
+
+## The log
+
+`serve.py` logs what happens on the game page, which `keylog.js` reports: page load (with size, visibility and browser), game start, game over with score and rows, visibility changes, script errors with their stack, and the page closing. A once-a-second heartbeat carries the game's state and frame rate. Page events also show in the viewer, in blue, or red when something went wrong.
+
+```bash
+python3 games/tetris/serve.py --log-file tetris.log                  # INFO: loads, games, warnings
+python3 games/tetris/serve.py --log-file tetris.log --log-level DEBUG  # and every key, heartbeat and request
+```
+
+Keep the log file out of `games/tetris`, which is served; `serve.py` refuses a path there. When the game's window goes away, the log says which way:
+
+| Log line | Meaning |
+| --- | --- |
+| `page … closing (pagehide …)` | The page was closed or navigated away normally: a window or tab closed, or a reload. |
+| `page … went silent …s ago without closing` | No heartbeat for 5 seconds and no close: the tab crashed or hung, or Chrome was killed. If it was last `hidden`, Chrome may only be slowing its timers. |
+| `page … error: …` | A script error on the page, with where and the stack. |
+| `page … is playing but drew 0 frames` | The game is frozen: Chrome stops drawing a page it thinks is hidden. |
+
+gi-remote's own log, `~/Library/Application Support/gi-remote/logs/`, has its side: `Javascript Tetris closed: the game quit` when the window went, and `focus_lost` pauses.
 
 Open the viewer by typing the address in your browser, not with `open` from a terminal while gi-remote is running: `open` can land the tab in gi-remote's own Chrome window and take the game away from GI.
 
