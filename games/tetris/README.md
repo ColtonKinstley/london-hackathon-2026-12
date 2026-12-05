@@ -1,17 +1,25 @@
 # Tetris
 
-A falling-blocks game for testing GI on a keyboard-only game, at `localhost:5174`. It is Jake Gordon's [javascript-tetris](https://github.com/jakesgordon/javascript-tetris) (MIT, see [`LICENSE`](LICENSE)), copied unchanged: one HTML file, `stats.js` (the FPS meter), and a background texture. Nothing is loaded from outside, and nothing is stored.
+A falling-blocks game for testing GI on a keyboard-only game, at `localhost:5174`. It is Jake Gordon's [javascript-tetris](https://github.com/jakesgordon/javascript-tetris) (MIT, see [`LICENSE`](LICENSE)): one HTML file, `stats.js` (the FPS meter), and a background texture. Nothing is loaded from outside, and nothing is stored. The one change to it is a `<script src="keylog.js">` line, for the key viewer below.
 
 ## Run it
 
 From the top of the repository:
 
 ```bash
-python3 -m http.server 5174 --bind 127.0.0.1 --directory games/tetris
+python3 games/tetris/serve.py
 gi-remote --web localhost:5174 --actions games/tetris/actions.json --max-minutes 5 --no-phone
 ```
 
-Port 5174 keeps it clear of the starter's 5173, so both can be served at once.
+Port 5174 keeps it clear of the starter's 5173, so both can be served at once. `serve.py` listens on 127.0.0.1 only and serves only this folder. `--log-level DEBUG` logs every request and key.
+
+## Watching GI's keys
+
+Open `http://localhost:5174/keys.html` in your own browser: arrow keys and Space light up while held, with a count of each and a log of presses and how long each was held. Keys outside the action map show in orange.
+
+GI never sees it. [`keylog.js`](keylog.js) draws nothing on the game page: it posts each key event to `serve.py`, and the viewer follows them on `/stream`. Plain `python3 -m http.server` serves the game too, without the viewer.
+
+Open the viewer by typing the address in your browser, not with `open` from a terminal while gi-remote is running: `open` can land the tab in gi-remote's own Chrome window and take the game away from GI.
 
 ## Keys
 
